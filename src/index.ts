@@ -4,7 +4,7 @@ import { formatDiagnostics } from "./reporters/console.js";
 
 const help = `Usage: readme-vet [option]
 
-Check package scripts and local Markdown links in README.md.
+Check package scripts, local links and images in README.md.
 
 Options:
   -h, --help     Show this help

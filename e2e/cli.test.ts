@@ -125,3 +125,22 @@ it("orders issues from different rules by line and column", () => {
     stderr: "",
   });
 });
+
+it("reports a missing linked image once and passes when its file exists", () => {
+  writeFileSync(join(root, "package.json"), "{}");
+  writeFileSync(
+    join(root, "README.md"),
+    "[![Logo](assets/logo.svg)](./assets/)\n",
+  );
+  mkdirSync(join(root, "assets"));
+
+  expect(run()).toEqual({
+    status: 1,
+    stdout:
+      'README.md:1 [missing-image] Image "assets/logo.svg" does not exist.\n1 issue found.\n',
+    stderr: "",
+  });
+
+  writeFileSync(join(root, "assets/logo.svg"), "<svg/>");
+  expect(run()).toEqual({ status: 0, stdout: "0 issues found.\n", stderr: "" });
+});
