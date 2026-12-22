@@ -43,11 +43,11 @@ Use `--help` for usage or `--version` to print the version.
 
 ## 🔍 What gets checked
 
-| Rule                                                   | What triggers a report                                                                                         |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| [`missing-script`](src/rules/missing-script/README.md) | A standalone `npm run <name>` or `pnpm run <name>` command names a script absent from the root `package.json`. |
-| [`broken-link`](src/rules/broken-link/README.md)       | A direct Markdown link points to a missing local file or directory, or its path is malformed.                  |
-| [`missing-image`](src/rules/missing-image/README.md)   | A direct Markdown image points to a missing file, a directory or a malformed path.                             |
+| Rule                                | What triggers a report                                                                                         |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [`missing-script`](#shell-commands) | A standalone `npm run <name>` or `pnpm run <name>` command names a script absent from the root `package.json`. |
+| [`broken-link`](#local-paths)       | A direct Markdown link points to a missing local file or directory, or its path is malformed.                  |
+| [`missing-image`](#local-paths)     | A direct Markdown image points to a missing file, a directory or a malformed path.                             |
 
 ### Shell commands
 

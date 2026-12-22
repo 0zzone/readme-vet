@@ -5,7 +5,7 @@ Use Node.js 22.14.0 or a newer LTS release and pnpm 10.12.1, the version pinned 
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
-node dist/cli/cli.js
+pnpm docs:check
 ```
 
 The last command checks this repository's README. To report an incorrect warning, choose **Report a false positive** when opening a GitHub issue. A small example with the original Markdown fences helps us reproduce it.
@@ -25,7 +25,7 @@ pnpm typecheck
 pnpm test
 pnpm build
 pnpm test:e2e
-node dist/cli/cli.js
+pnpm docs:check
 ```
 
 Run `pnpm format` to apply formatting fixes. Rebuild before running end-to-end tests because they use the compiled CLI.
@@ -34,7 +34,7 @@ Keep pull requests focused on one change. Describe the problem, show a small exa
 
 ## Test a local package
 
-After building, run `pnpm pack` in the repository root. In a separate test project containing a `README.md` and a `package.json`, install the archive by its actual path. Replace the example path below with the one printed by pnpm.
+Run `pnpm pack` in the repository root. This clears `dist/` and rebuilds the CLI before creating the archive. In a separate test project containing a `README.md` and a `package.json`, install the archive by its actual path. Replace the example path below with the one printed by pnpm.
 
 ```sh
 pnpm add -D /path/to/readme-vet-0.1.0.tgz
