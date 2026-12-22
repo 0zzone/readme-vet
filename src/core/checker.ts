@@ -1,6 +1,6 @@
-import { lstatSync, readFileSync } from "node:fs";
+import { lstatSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
-import { missingScript } from "../rules/missing-script/rule.js";
+import { rules } from "../rules/index.js";
 import { parseReadme } from "./parser.js";
 
 function readFile(root: string, name: string): string {
@@ -48,5 +48,8 @@ function parseScripts(source: string): Record<string, string> {
 export function checkProject(root: string) {
   const readme = parseReadme(readFile(root, "README.md"));
   const scripts = parseScripts(readFile(root, "package.json"));
-  return missingScript.run({ shellBlocks: readme.shellBlocks, scripts });
+  const context = { ...readme, scripts, root: realpathSync(root) };
+  return rules
+    .flatMap((rule) => rule.run(context))
+    .sort((a, b) => a.line - b.line || a.column - b.column);
 }

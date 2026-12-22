@@ -4,7 +4,7 @@ import { formatDiagnostics } from "./reporters/console.js";
 
 const help = `Usage: readme-vet [option]
 
-Check npm and pnpm run commands in README.md against package.json.
+Check package scripts and local Markdown links in README.md.
 
 Options:
   -h, --help     Show this help

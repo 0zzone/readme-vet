@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,24 +31,27 @@ function run() {
   return { status, stdout, stderr };
 }
 
-it("reports a missing script and passes after correcting the README", () => {
+it("reports both installation errors and passes after fixing the script and guide", () => {
   writeFileSync(
     join(root, "package.json"),
     JSON.stringify({ scripts: { start: "touch marker" } }),
   );
   const path = join(root, "README.md");
-  const source = "# Installation\n\n```bash\nnpm run dev\n```\n";
+  const source =
+    "# Installation\n\n```bash\nnpm run dev\n```\n\n[Guide](./docs/setup.md)\n";
   writeFileSync(path, source);
   const failure = {
     status: 1,
     stdout:
-      'README.md:4 [missing-script] Script "dev" is missing from package.json.\n1 issue found.\n',
+      'README.md:4 [missing-script] Script "dev" is missing from package.json.\nREADME.md:7 [broken-link] File "docs/setup.md" does not exist.\n2 issues found.\n',
     stderr: "",
   };
   expect(run()).toEqual(failure);
   expect(run()).toEqual(failure);
 
   writeFileSync(path, source.replace("run dev", "run start"));
+  mkdirSync(join(root, "docs"));
+  writeFileSync(join(root, "docs/setup.md"), "# Guide");
   expect(run()).toEqual({ status: 0, stdout: "0 issues found.\n", stderr: "" });
   expect(existsSync(join(root, "marker"))).toBe(false);
 });
@@ -89,4 +98,30 @@ it("reports unreadable inputs on stderr with code 2", () => {
       stderr: expect.stringContaining("package.json"),
     });
   }
+});
+
+it("orders issues from different rules by line and column", () => {
+  writeFileSync(join(root, "package.json"), "{}");
+  writeFileSync(
+    join(root, "README.md"),
+    [
+      "[First](z.md) [Second](a.md)",
+      "~~~bash",
+      "pnpm run build",
+      "~~~",
+      "[Last](%GG.md)",
+    ].join("\n"),
+  );
+  expect(run()).toEqual({
+    status: 1,
+    stdout: [
+      'README.md:1 [broken-link] File "z.md" does not exist.',
+      'README.md:1 [broken-link] File "a.md" does not exist.',
+      'README.md:3 [missing-script] Script "build" is missing from package.json.',
+      'README.md:5 [broken-link] Invalid local path "%GG.md".',
+      "4 issues found.",
+      "",
+    ].join("\n"),
+    stderr: "",
+  });
 });
