@@ -34,20 +34,20 @@ With pnpm, use `pnpm dlx readme-vet`. The first run may download the package. Th
 
 For repeated checks or CI, add readme-vet as a development dependency.
 
-| Package manager | Install | Run locally |
-| --- | --- | --- |
-| npm | `npm install -D readme-vet` | `npx readme-vet` |
-| pnpm | `pnpm add -D readme-vet` | `pnpm exec readme-vet` |
+| Package manager | Install                     | Run locally            |
+| --------------- | --------------------------- | ---------------------- |
+| npm             | `npm install -D readme-vet` | `npx readme-vet`       |
+| pnpm            | `pnpm add -D readme-vet`    | `pnpm exec readme-vet` |
 
 Use `--help` for usage or `--version` to print the version.
 
 ## 🔍 What gets checked
 
-| Rule | What triggers a report |
-| --- | --- |
+| Rule                                                   | What triggers a report                                                                                         |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | [`missing-script`](src/rules/missing-script/README.md) | A standalone `npm run <name>` or `pnpm run <name>` command names a script absent from the root `package.json`. |
-| [`broken-link`](src/rules/broken-link/README.md) | A direct Markdown link points to a missing local file or directory, or its path is malformed. |
-| [`missing-image`](src/rules/missing-image/README.md) | A direct Markdown image points to a missing file, a directory or a malformed path. |
+| [`broken-link`](src/rules/broken-link/README.md)       | A direct Markdown link points to a missing local file or directory, or its path is malformed.                  |
+| [`missing-image`](src/rules/missing-image/README.md)   | A direct Markdown image points to a missing file, a directory or a malformed path.                             |
 
 ### Shell commands
 
@@ -77,15 +77,15 @@ After installing readme-vet, add the following entry to the `scripts` section of
 
 Commit `package.json` and your lockfile so CI uses the same version as your local project.
 
-| Package manager | Install in CI | Check the README |
-| --- | --- | --- |
-| npm | `npm ci` | `npm run docs:check` |
-| pnpm | `pnpm install --frozen-lockfile` | `pnpm docs:check` |
+| Package manager | Install in CI                    | Check the README     |
+| --------------- | -------------------------------- | -------------------- |
+| npm             | `npm ci`                         | `npm run docs:check` |
+| pnpm            | `pnpm install --frozen-lockfile` | `pnpm docs:check`    |
 
 ## Exit codes
 
-| Exit code | Meaning |
-| --- | --- |
-| `0` | All supported checks passed. |
-| `1` | At least one issue was found. Diagnostics go to stdout in README order. |
-| `2` | The check could not run. See stderr for the input or argument error. |
+| Exit code | Meaning                                                                 |
+| --------- | ----------------------------------------------------------------------- |
+| `0`       | All supported checks passed.                                            |
+| `1`       | At least one issue was found. Diagnostics go to stdout in README order. |
+| `2`       | The check could not run. See stderr for the input or argument error.    |

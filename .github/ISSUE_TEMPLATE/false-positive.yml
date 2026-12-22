@@ -1,0 +1,48 @@
+name: Report a false positive
+description: Show a valid README example that readme-vet incorrectly flagged.
+title: "[False positive] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove secrets and private information from the examples and output below.
+  - type: textarea
+    id: readme
+    attributes:
+      label: Minimal README example
+      description: Paste the smallest example that triggers the warning. Keep the original fences, language tags and indentation.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Relevant project files
+      description: Include the relevant package.json scripts or a short file tree. Mention any symlinks or directory changes.
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: What should readme-vet report, and why is the example valid?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Paste the command you ran and its full output, including the line number and rule ID.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Versions and operating system
+      description: Include the output of readme-vet --version and node --version, your package manager and its version, and your operating system.
+      placeholder: |
+        readme-vet 0.1.0
+        Node.js 22.14.0
+        pnpm 10.12.1
+        Windows 11
+    validations:
+      required: true
