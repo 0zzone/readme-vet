@@ -19,5 +19,8 @@
     "@types/node": "^22.20.8",
     "typescript": "7.1.2",
     "vitest": "4.1.12"
+  },
+  "dependencies": {
+    "mdast-util-from-markdown": "2.1.0"
   }
 }
