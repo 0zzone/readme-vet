@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, it } from "vitest";
+import pkg from "../package.json" with { type: "json" };
 
 const cli = fileURLToPath(new URL("../dist/cli/cli.js", import.meta.url));
 let root: string;
@@ -22,14 +23,34 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-function run() {
-  const { status, stdout, stderr, error } = spawnSync(process.execPath, [cli], {
-    cwd: root,
-    encoding: "utf8",
-  });
+function run(...args: string[]) {
+  const { status, stdout, stderr, error } = spawnSync(
+    process.execPath,
+    [cli, ...args],
+    {
+      cwd: root,
+      encoding: "utf8",
+    },
+  );
   if (error) throw error;
   return { status, stdout, stderr };
 }
+
+it("shows help without a project", () => {
+  expect(run("--help")).toEqual({
+    status: 0,
+    stdout: expect.stringContaining("Usage: readme-vet"),
+    stderr: "",
+  });
+});
+
+it("prints the package version without a project", () => {
+  expect(run("--version")).toEqual({
+    status: 0,
+    stdout: `${pkg.version}\n`,
+    stderr: "",
+  });
+});
 
 it("reports both installation errors and passes after fixing the script and guide", () => {
   writeFileSync(
