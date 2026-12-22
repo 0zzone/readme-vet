@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.1.0 — Unreleased
+
+Initial release of readme-vet for Node.js 22.14.0 and later. Run it in the directory containing `README.md` and `package.json`. Checks run offline without executing commands from the README.
+
+### Added
+
+- `missing-script` flags standalone `npm run` and `pnpm run` commands that reference scripts missing from the root manifest. Checks pause after a directory change and resume in the next shell block.
+- `broken-link` reports direct Markdown links to missing local files or directories.
+- `missing-image` reports local Markdown images that point to missing files or directories instead of image files.
+- Diagnostics include the README line number and rule ID. The CLI exits with `0` when checks pass, `1` when it finds issues and `2` when it cannot complete the check.
