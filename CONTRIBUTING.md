@@ -43,3 +43,12 @@ pnpm exec readme-vet
 ```
 
 This tests the packaged binary without publishing it or fetching readme-vet by name.
+
+## First npm release
+
+Keep `"private": true` in `package.json` during development. Making the GitHub repository public and publishing to npm require separate approval from the maintainer.
+
+1. Once the maintainer approves the npm release, remove `"private": true`, confirm the version and replace `Unreleased` in [CHANGELOG.md](CHANGELOG.md) with the release date.
+2. Run the [project checks](#check-your-changes) from a clean checkout of the release commit. Run `pnpm pack` again and inspect the archive. It should contain only `dist/`, `package.json`, `README.md` and `LICENSE`.
+3. [Install that archive locally](#test-a-local-package). Verify `--help` and `--version`. Reproduce the [README example](README.md#example) and check for exit codes 1 before the fix and 0 afterwards. Remove the test project's README and expect exit code 2.
+4. After reviewing the archive, the maintainer can publish that exact file manually with `pnpm publish <path-to-archive.tgz>`. Keep publishing credentials out of pull request CI.
