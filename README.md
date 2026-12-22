@@ -1,6 +1,8 @@
 # readme-vet
 
-Catch missing package scripts, broken links and missing images in a Node.js README before a contributor hits them. No configuration is required. readme-vet never executes commands from the README.
+[readme-vet](https://www.npmjs.com/package/readme-vet) is a Node.js CLI that checks whether the `npm run` and `pnpm run` commands in your README refer to scripts defined in `package.json`. It also finds broken local Markdown links and missing images.
+
+Run `npx readme-vet` from the project root. Checks run offline, require no configuration and never execute commands from the README.
 
 ## Example
 

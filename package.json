@@ -2,7 +2,25 @@
   "name": "readme-vet",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "Check a Node.js README for missing npm and pnpm scripts, broken local links and missing images.",
+  "description": "CLI to check README.md against package.json for missing npm and pnpm scripts, broken local links and missing images.",
+  "keywords": [
+    "readme",
+    "markdown",
+    "linter",
+    "npm-scripts",
+    "pnpm",
+    "link-checker",
+    "cli",
+    "ci"
+  ],
+  "homepage": "https://github.com/0zzone/readme-vet#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0zzone/readme-vet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/0zzone/readme-vet/issues"
+  },
   "packageManager": "pnpm@10.12.1",
   "engines": {
     "node": ">=22.14.0"
