@@ -4,6 +4,9 @@
   "private": true,
   "packageManager": "pnpm@10.12.1",
   "type": "module",
+  "bin": {
+    "readme-vet": "dist/cli/cli.js"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",

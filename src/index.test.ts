@@ -1,6 +1,9 @@
 import { expect, it, vi } from "vitest";
+import pkg from "../package.json" with { type: "json" };
+import { runCli } from "./index.js";
 
 it("imports the entry point without writing to stdout or stderr", async () => {
+  vi.resetModules();
   using stdout = vi.spyOn(process.stdout, "write");
   using stderr = vi.spyOn(process.stderr, "write");
 
@@ -8,4 +11,23 @@ it("imports the entry point without writing to stdout or stderr", async () => {
 
   expect(stdout).not.toHaveBeenCalled();
   expect(stderr).not.toHaveBeenCalled();
+});
+
+it.each(["-h", "--help"])("shows usage for %s and no arguments", (flag) => {
+  const help = runCli([flag]);
+  expect(help.exitCode).toBe(0);
+  expect(help.message).toContain("Usage: readme-vet");
+  expect(runCli([])).toEqual(help);
+});
+
+it.each(["-v", "--version"])("prints the package version for %s", (flag) => {
+  expect(runCli([flag])).toEqual({ exitCode: 0, message: pkg.version });
+});
+
+it("rejects unknown and extra arguments", () => {
+  expect(runCli(["--unknown"])).toEqual({
+    exitCode: 2,
+    message: 'Unknown option "--unknown". Use --help.',
+  });
+  expect(runCli(["--help", "--unknown"]).exitCode).toBe(2);
 });
