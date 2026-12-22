@@ -6,13 +6,15 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "lint": "biome check .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "test": "vitest run src"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@types/node": "^22.20.8",
-    "typescript": "7.1.2"
+    "typescript": "7.1.2",
+    "vitest": "4.1.12"
   }
 }
