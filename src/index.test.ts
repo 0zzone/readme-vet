@@ -13,11 +13,10 @@ it("imports the entry point without writing to stdout or stderr", async () => {
   expect(stderr).not.toHaveBeenCalled();
 });
 
-it.each(["-h", "--help"])("shows usage for %s and no arguments", (flag) => {
+it.each(["-h", "--help"])("shows usage for %s", (flag) => {
   const help = runCli([flag]);
   expect(help.exitCode).toBe(0);
   expect(help.message).toContain("Usage: readme-vet");
-  expect(runCli([])).toEqual(help);
 });
 
 it.each(["-v", "--version"])("prints the package version for %s", (flag) => {

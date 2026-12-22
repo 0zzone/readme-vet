@@ -1,0 +1,92 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, expect, it } from "vitest";
+
+const cli = fileURLToPath(new URL("../dist/cli/cli.js", import.meta.url));
+let root: string;
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "readme-vet-"));
+});
+
+afterEach(() => {
+  rmSync(root, { recursive: true, force: true });
+});
+
+function run() {
+  const { status, stdout, stderr, error } = spawnSync(process.execPath, [cli], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  if (error) throw error;
+  return { status, stdout, stderr };
+}
+
+it("reports a missing script and passes after correcting the README", () => {
+  writeFileSync(
+    join(root, "package.json"),
+    JSON.stringify({ scripts: { start: "touch marker" } }),
+  );
+  const path = join(root, "README.md");
+  const source = "# Installation\n\n```bash\nnpm run dev\n```\n";
+  writeFileSync(path, source);
+  const failure = {
+    status: 1,
+    stdout:
+      'README.md:4 [missing-script] Script "dev" is missing from package.json.\n1 issue found.\n',
+    stderr: "",
+  };
+  expect(run()).toEqual(failure);
+  expect(run()).toEqual(failure);
+
+  writeFileSync(path, source.replace("run dev", "run start"));
+  expect(run()).toEqual({ status: 0, stdout: "0 issues found.\n", stderr: "" });
+  expect(existsSync(join(root, "marker"))).toBe(false);
+});
+
+it("never runs shell commands and treats an absent scripts field as empty", () => {
+  writeFileSync(join(root, "package.json"), "{}");
+  writeFileSync(
+    join(root, "README.md"),
+    [
+      "~~~sh",
+      "npm run nope || node -e \"require('fs').writeFileSync('marker','')\"",
+      "pnpm run build:docs # build locally",
+      "~~~",
+    ].join("\n"),
+  );
+  expect(run()).toEqual({
+    status: 1,
+    stdout:
+      'README.md:3 [missing-script] Script "build:docs" is missing from package.json.\n1 issue found.\n',
+    stderr: "",
+  });
+  expect(existsSync(join(root, "marker"))).toBe(false);
+});
+
+it("reports unreadable inputs on stderr with code 2", () => {
+  expect(run()).toEqual({
+    status: 2,
+    stdout: "",
+    stderr: expect.stringContaining("README.md"),
+  });
+  writeFileSync(join(root, "README.md"), "# Demo");
+  for (const manifest of [
+    undefined,
+    "{",
+    "null",
+    '{"scripts": []}',
+    '{"scripts":{"dev":42}}',
+  ]) {
+    if (manifest !== undefined)
+      writeFileSync(join(root, "package.json"), manifest);
+    expect(run()).toEqual({
+      status: 2,
+      stdout: "",
+      stderr: expect.stringContaining("package.json"),
+    });
+  }
+});

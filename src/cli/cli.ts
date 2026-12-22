@@ -2,6 +2,6 @@
 import { runCli } from "../index.js";
 
 const result = runCli(process.argv.slice(2));
-const output = result.exitCode === 0 ? process.stdout : process.stderr;
+const output = result.exitCode === 2 ? process.stderr : process.stdout;
 output.write(`${result.message}\n`);
 process.exitCode = result.exitCode;

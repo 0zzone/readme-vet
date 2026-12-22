@@ -12,7 +12,8 @@
     "build": "tsc -p tsconfig.build.json",
     "lint": "biome check .",
     "format": "biome format --write .",
-    "test": "vitest run src"
+    "test": "vitest run src",
+    "test:e2e": "vitest run e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
