@@ -2,6 +2,7 @@
   "name": "readme-vet",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Check a Node.js README for missing npm and pnpm scripts, broken local links and missing images.",
   "packageManager": "pnpm@10.12.1",
   "engines": {

@@ -89,3 +89,7 @@ Commit `package.json` and your lockfile so CI uses the same version as your loca
 | `0`       | All supported checks passed.                                            |
 | `1`       | At least one issue was found. Diagnostics go to stdout in README order. |
 | `2`       | The check could not run. See stderr for the input or argument error.    |
+
+## License
+
+[MIT](LICENSE) © 2026 Mattéo BONNET
