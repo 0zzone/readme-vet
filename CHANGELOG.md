@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 — 2026-12-22
+
+### Changed
+
+- Clarified the README introduction and how to run readme-vet from the project root.
+- Updated the npm package description and added keywords and links to the repository, homepage and issue tracker.
+
 ## 0.1.0 — 2026-12-22
 
 Initial release of readme-vet for Node.js 22.14.0 and later. Run it in the directory containing `README.md` and `package.json`. Checks run offline without executing commands from the README.
