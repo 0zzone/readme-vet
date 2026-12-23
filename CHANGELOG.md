@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 — 2026-12-23
 
 ### Changed
 
-- If no root `package.json` exists, skip script checks and report only local link and image issues. Exit `0` means both path checks passed, `1` means a path issue was found, and a present invalid or unreadable manifest still causes exit `2`.
+- Check local Markdown links and images even when the project has no root `package.json`. In that case, skip only `missing-script`.
+- Without a manifest, exit `0` means local links and images passed both checks. Exit `1` means at least one path issue was found.
+- A manifest that is invalid, unreadable, or not a regular file still causes exit `2`.
+
+Thanks to [@Eljees](https://github.com/Eljees) for contributing this fix in [#2](https://github.com/0zzone/readme-vet/pull/2)!
 
 ## 0.1.1 — 2026-12-22
 
