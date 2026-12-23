@@ -28,3 +28,19 @@ it("returns all three rules' diagnostics in README order", ({
     ["missing-script", 4, 1],
   ]);
 });
+
+it("keeps path diagnostics when the package manifest is absent", ({
+  onTestFinished,
+}) => {
+  const root = mkdtempSync(join(tmpdir(), "readme-vet-checker-"));
+  onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+  writeFileSync(
+    join(root, "README.md"),
+    "[Guide](guide.md)\n![Logo](logo.svg)\n\n~~~sh\nnpm run dev\n~~~\n",
+  );
+
+  expect(checkProject(root).map(({ ruleId, line }) => [ruleId, line])).toEqual([
+    ["broken-link", 1],
+    ["missing-image", 2],
+  ]);
+});

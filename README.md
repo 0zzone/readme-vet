@@ -24,7 +24,7 @@ $ npx readme-vet
 
 ## 🚀 Quick start
 
-Run readme-vet from the project root, alongside `README.md` and `package.json`. Use Node.js 22.14.0 or a newer LTS release.
+Run readme-vet from the project root, alongside `README.md`. Use Node.js 22.14.0 or a newer LTS release. A root `package.json` is only required to check script references.
 
 ```sh
 npx readme-vet
@@ -52,6 +52,8 @@ Use `--help` for usage or `--version` to print the version.
 | [`missing-image`](#local-paths)     | A direct Markdown image points to a missing file, a directory or a malformed path.                             |
 
 ### Shell commands
+
+When `package.json` is absent, `missing-script` is skipped. When the manifest exists but has no `scripts` field, the script list is empty.
 
 Only fenced blocks marked `bash`, `sh` or `shell` are checked. A leading `$` prompt and a trailing comment are fine. For example, `$ pnpm run build # compile` checks the `build` script.
 
@@ -86,11 +88,13 @@ Commit `package.json` and your lockfile so CI uses the same version as your loca
 
 ## Exit codes
 
-| Exit code | Meaning                                                                 |
-| --------- | ----------------------------------------------------------------------- |
-| `0`       | All supported checks passed.                                            |
-| `1`       | At least one issue was found. Diagnostics go to stdout in README order. |
-| `2`       | The check could not run. See stderr for the input or argument error.    |
+| Exit code | Meaning                                                                                        |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| `0`       | All applicable checks passed. Without `package.json`, this covers local links and images only. |
+| `1`       | At least one issue was found. Diagnostics go to stdout in README order.                        |
+| `2`       | The check could not run. See stderr for the input or argument error.                           |
+
+A missing or unreadable README still prevents the check. If `package.json` exists but is unreadable, invalid, or not a regular file, the check also exits with `2`.
 
 ## License
 

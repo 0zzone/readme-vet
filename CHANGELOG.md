@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- If no root `package.json` exists, skip script checks and report only local link and image issues. Exit `0` means both path checks passed, `1` means a path issue was found, and a present invalid or unreadable manifest still causes exit `2`.
+
 ## 0.1.1 — 2026-12-22
 
 ### Changed
