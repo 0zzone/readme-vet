@@ -1,6 +1,8 @@
 # readme-vet
 
-[readme-vet](https://www.npmjs.com/package/readme-vet) is a Node.js CLI that checks whether the `npm run` and `pnpm run` commands in your README refer to scripts defined in `package.json`. It also finds broken local Markdown links and missing images.
+[**readme-vet**](https://www.npmjs.com/package/readme-vet) is a lightweight CLI that finds broken local links and missing images in your README, regardless of your project's language.
+
+When a `package.json` is present, it also checks whether `npm run` and `pnpm run` commands reference existing scripts.
 
 Run `npx readme-vet` from the project root. Checks run offline, require no configuration and never execute commands from the README.
 

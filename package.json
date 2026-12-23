@@ -2,7 +2,7 @@
   "name": "readme-vet",
   "version": "0.1.2",
   "license": "MIT",
-  "description": "CLI to check README.md against package.json for missing npm and pnpm scripts, broken local links and missing images.",
+  "description": "A lightweight CLI to detect broken local links, missing images and invalid npm and pnpm script references in README files.",
   "keywords": [
     "readme",
     "markdown",
