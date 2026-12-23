@@ -97,7 +97,29 @@ it("never runs shell commands and treats an absent scripts field as empty", () =
   expect(existsSync(join(root, "marker"))).toBe(false);
 });
 
-it("reports unreadable inputs on stderr with code 2", () => {
+it("checks local paths without a package manifest and skips script checking", () => {
+  writeFileSync(
+    join(root, "README.md"),
+    "[Guide](guide.md)\n![Logo](logo.svg)\n\n~~~sh\nnpm run dev\n~~~\n",
+  );
+
+  expect(run()).toEqual({
+    status: 1,
+    stdout: [
+      'README.md:1 [broken-link] File "guide.md" does not exist.',
+      'README.md:2 [missing-image] Image "logo.svg" does not exist.',
+      "2 issues found.",
+      "",
+    ].join("\n"),
+    stderr: "",
+  });
+
+  writeFileSync(join(root, "guide.md"), "# Guide");
+  writeFileSync(join(root, "logo.svg"), "<svg/>");
+  expect(run()).toEqual({ status: 0, stdout: "0 issues found.\n", stderr: "" });
+});
+
+it("reports a missing README or an invalid manifest on stderr with code 2", () => {
   expect(run()).toEqual({
     status: 2,
     stdout: "",
@@ -105,20 +127,28 @@ it("reports unreadable inputs on stderr with code 2", () => {
   });
   writeFileSync(join(root, "README.md"), "# Demo");
   for (const manifest of [
-    undefined,
     "{",
     "null",
     '{"scripts": []}',
     '{"scripts":{"dev":42}}',
   ]) {
-    if (manifest !== undefined)
-      writeFileSync(join(root, "package.json"), manifest);
+    writeFileSync(join(root, "package.json"), manifest);
     expect(run()).toEqual({
       status: 2,
       stdout: "",
       stderr: expect.stringContaining("package.json"),
     });
   }
+});
+
+it("reports a non-regular manifest on stderr with code 2", () => {
+  writeFileSync(join(root, "README.md"), "# Demo");
+  mkdirSync(join(root, "package.json"));
+  expect(run()).toEqual({
+    status: 2,
+    stdout: "",
+    stderr: expect.stringContaining("package.json must be a regular file"),
+  });
 });
 
 it("orders issues from different rules by line and column", () => {
