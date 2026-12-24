@@ -23,7 +23,7 @@ afterEach(() => {
 function checkFixture(name: string) {
   const file = new URL(`./fixtures/${name}.md`, import.meta.url);
   const { targets } = parseReadme(readFileSync(file, "utf8"));
-  return brokenLink.run({ root, targets });
+  return brokenLink.run({ root, baseDir: ".", targets });
 }
 
 it("accepts files and folders and ignores images and unsupported targets", () => {

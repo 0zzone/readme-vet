@@ -1,6 +1,6 @@
 # missing-script
 
-Checks standalone `npm run <name>` and `pnpm run <name>` lines in `bash`, `sh` and `shell` blocks against the root `package.json`. A leading `$` prompt and a trailing comment separated by whitespace are allowed. A missing `scripts` field counts as an empty list.
+This rule applies only to the root `README.md` when a root `package.json` exists. It checks standalone `npm run <name>` and `pnpm run <name>` lines in `bash`, `sh` and `shell` blocks. A leading `$` prompt and a trailing comment separated by whitespace are allowed. A missing `scripts` field counts as an empty list.
 
 For example, `$ pnpm run build:docs # local` requires a script named `build:docs`. No command is executed.
 

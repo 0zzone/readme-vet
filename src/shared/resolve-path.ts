@@ -48,10 +48,11 @@ function inspect(
   return "directory";
 }
 
-// The checker supplies the canonical project root. Undefined means out of scope.
+// Resolve from the document, but use the canonical project root for containment.
 export function resolvePath(
   root: string,
   url: string,
+  baseDir = ".",
 ): LocalTarget | undefined {
   const raw = url.split(/[?#]/, 1)[0];
   if (!raw || /^[a-z][a-z0-9+.-]*:/i.test(raw) || win32.isAbsolute(raw)) return;
@@ -65,7 +66,7 @@ export function resolvePath(
   if (decoded.includes("\0")) return { kind: "invalid", path: raw };
   if (win32.isAbsolute(decoded) || /^[a-z]:/i.test(decoded)) return;
 
-  const absolute = resolve(root, decoded);
+  const absolute = resolve(root, baseDir, decoded);
   const kind = inspect(root, absolute);
   if (!kind) return;
 

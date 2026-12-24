@@ -1,7 +1,8 @@
 import { lstatSync, realpathSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { rules } from "../rules/index.js";
 import { readProjectFile } from "../shared/read-file.js";
+import { discoverMarkdown } from "./discovery.js";
 import { parseScripts } from "./manifest.js";
 import { parseReadme } from "./parser.js";
 import type { Diagnostic } from "./types.js";
@@ -16,16 +17,23 @@ function manifestIsAbsent(root: string): boolean {
   }
 }
 
-export function checkProject(root: string): Diagnostic[] {
-  const readme = parseReadme(readProjectFile(root, "README.md"));
-  const hasManifest = !manifestIsAbsent(root);
-  const scripts = hasManifest
+function checkDocument(root: string, source: string): Diagnostic[] {
+  const document = parseReadme(readProjectFile(root, source));
+  const checkScripts = source === "README.md" && !manifestIsAbsent(root);
+  const scripts = checkScripts
     ? parseScripts(readProjectFile(root, "package.json"))
     : {};
-  const context = { ...readme, scripts, root: realpathSync(root) };
+  const context = { ...document, scripts, root, baseDir: dirname(source) };
 
   return rules
-    .filter((rule) => hasManifest || rule.id !== "missing-script")
+    .filter((rule) => checkScripts || rule.id !== "missing-script")
     .flatMap((rule) => rule.run(context))
     .sort((a, b) => a.line - b.line || a.column - b.column);
+}
+
+export function checkProject(root: string, target?: string): Diagnostic[] {
+  const project = realpathSync(root);
+  const sources =
+    target === undefined ? ["README.md"] : discoverMarkdown(project, target);
+  return sources.flatMap((source) => checkDocument(project, source));
 }

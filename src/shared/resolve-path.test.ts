@@ -30,6 +30,25 @@ it("removes queries and fragments before decoding the filename once", () => {
   });
 });
 
+it("uses the document directory as the base and the project root as the boundary", () => {
+  const baseDir = "docs/api";
+  mkdirSync(join(root, baseDir), { recursive: true });
+  writeFileSync(join(root, "docs/logo dark.svg"), "");
+  writeFileSync(join(root, "guide.md"), "");
+  expect(resolvePath(root, "../logo%20dark.svg?raw=1#icon", baseDir)).toEqual({
+    kind: "file",
+    path: "docs/logo dark.svg",
+  });
+  expect(resolvePath(root, "guide.md", baseDir)).toEqual({
+    kind: "missing",
+    path: "docs/api/guide.md",
+  });
+  expect(resolvePath(root, "../../guide.md", baseDir)?.kind).toBe("file");
+  expect(resolvePath(root, "../../%2e%2e/missing.md", baseDir)).toBeUndefined();
+  symlinkSync(sandbox, join(root, "docs/external"), "junction");
+  expect(resolvePath(root, "../external/missing.md", baseDir)).toBeUndefined();
+});
+
 it.each([
   "../outside",
   "%2e%2e/other",

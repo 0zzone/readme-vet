@@ -4,6 +4,7 @@ import { resolvePath } from "../../shared/resolve-path.js";
 
 interface Context {
   root: string;
+  baseDir: string;
   targets: readonly MarkdownTarget[];
 }
 
@@ -24,12 +25,12 @@ function describeFailure(
 
 export const missingImage = {
   id: "missing-image",
-  run({ root, targets }: Context): Diagnostic[] {
+  run({ root, baseDir, targets }: Context): Diagnostic[] {
     const issues: Diagnostic[] = [];
     for (const { kind, url, line, column } of targets) {
       if (kind !== "image") continue;
 
-      const target = resolvePath(root, url);
+      const target = resolvePath(root, url, baseDir);
       if (!target || target.kind === "file") continue;
 
       issues.push({
