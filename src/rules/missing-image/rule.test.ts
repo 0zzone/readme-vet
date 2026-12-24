@@ -26,7 +26,7 @@ afterEach(() => {
 
 function check(markdown: string) {
   const { targets } = parseReadme(markdown);
-  return missingImage.run({ root, targets });
+  return missingImage.run({ root, baseDir: ".", targets });
 }
 
 function fixture(name: string) {

@@ -4,17 +4,18 @@ import { resolvePath } from "../../shared/resolve-path.js";
 
 interface Context {
   root: string;
+  baseDir: string;
   targets: readonly MarkdownTarget[];
 }
 
 export const brokenLink = {
   id: "broken-link",
-  run({ root, targets }: Context): Diagnostic[] {
+  run({ root, baseDir, targets }: Context): Diagnostic[] {
     const issues: Diagnostic[] = [];
     for (const { kind, url, line, column } of targets) {
       if (kind !== "link") continue;
 
-      const target = resolvePath(root, url);
+      const target = resolvePath(root, url, baseDir);
       if (!target || target.kind === "file" || target.kind === "directory")
         continue;
 

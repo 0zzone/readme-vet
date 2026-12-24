@@ -1,6 +1,6 @@
 # broken-link
 
-Checks direct Markdown links to files and folders relative to the root README. For example, `[Guide](./docs/setup.md#install)` checks that `docs/setup.md` exists. The heading itself is out of scope.
+Checks direct Markdown links relative to the file containing the link. For example, `[Guide](../setup.md#install)` in `docs/api/README.md` checks that `docs/setup.md` exists. The heading itself is out of scope.
 
 The checker removes the query and fragment before decoding the path. Malformed path encodings produce a diagnostic. Links outside the project, including through symlinks, are ignored. Reference links, absolute paths, anchor-only links, images and remote URLs are outside this rule.
 

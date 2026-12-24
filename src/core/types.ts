@@ -4,3 +4,7 @@ export interface Diagnostic {
   column: number;
   message: string;
 }
+
+export interface ProjectDiagnostic extends Diagnostic {
+  source: string;
+}

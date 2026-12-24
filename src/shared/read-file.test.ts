@@ -37,6 +37,15 @@ it("rejects a directory in place of the README", () => {
   );
 });
 
+it("refuses to read outside the root through parent paths or directory symlinks", () => {
+  const project = join(root, "repo");
+  mkdirSync(project);
+  writeFileSync(join(root, "outside.md"), "outside");
+  symlinkSync(root, join(project, "docs"), "junction");
+  expect(() => readProjectFile(project, "../outside.md")).toThrow();
+  expect(() => readProjectFile(project, "docs/outside.md")).toThrow();
+});
+
 it.skipIf(process.platform === "win32")(
   "does not follow a symlink in place of the manifest",
   () => {

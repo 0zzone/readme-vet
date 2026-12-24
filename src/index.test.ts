@@ -17,6 +17,8 @@ it.each(["-h", "--help"])("shows usage for %s", (flag) => {
   const help = runCli([flag]);
   expect(help.exitCode).toBe(0);
   expect(help.message).toContain("Usage: readme-vet");
+  expect(help.message).toContain("--all");
+  expect(help.message).toContain("README.md");
 });
 
 it.each(["-v", "--version"])("prints the package version for %s", (flag) => {
