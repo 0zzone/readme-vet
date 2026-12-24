@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — 2026-12-24
+
+### Added
+
+- Use `--ignore <pattern>` with `--all` or a directory to exclude documents without editing `.gitignore` ([#6](https://github.com/0zzone/readme-vet/issues/6)). Repeat the option to combine patterns. Links into excluded directories are still checked.
+
+### Fixed
+
+- Skip Markdown links and images whose paths contain a complete template placeholder such as `{{version}}` ([#5](https://github.com/0zzone/readme-vet/issues/5)). Static paths are still checked when placeholders appear only in the label, query or fragment.
+
 ## 0.2.0 — 2026-12-24
 
 ### Added
