@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -102,6 +103,99 @@ it("selects one file or reports all issues in file and source order", () => {
   expect(run("docs/")).toEqual({
     status: 0,
     stdout: "0 issues found.\n",
+    stderr: "",
+  });
+});
+
+it("applies root and nested ignore rules while scanning hidden directories", () => {
+  writeFileSync(join(root, ".gitignore"), "*.tmp.md\n/.claude/drafts/\n");
+  for (const dir of [".git", ".claude/node_modules", ".claude/drafts"]) {
+    mkdirSync(join(root, dir), { recursive: true });
+    writeFileSync(join(root, dir, "skip.md"), "[Broken](missing.md)");
+  }
+  mkdirSync(join(root, ".github"));
+  writeFileSync(join(root, ".github/skip.tmp.md"), "[Broken](missing.md)");
+  writeFileSync(join(root, ".claude/.gitignore"), "!keep.tmp.md\n");
+  writeFileSync(join(root, ".claude/keep.tmp.md"), "![Logo](logo.png)");
+  writeFileSync(
+    join(root, ".github/pull_request_template.MD"),
+    "[Code](CODE_OF_CONDUCT.md)",
+  );
+  writeFileSync(join(root, "CODE_OF_CONDUCT.md"), "# Code of conduct");
+
+  const logo =
+    '.claude/keep.tmp.md:1 [missing-image] Image ".claude/logo.png" does not exist.';
+  expect(run("--all")).toEqual({
+    status: 1,
+    stdout: [
+      logo,
+      '.github/pull_request_template.MD:1 [broken-link] File ".github/CODE_OF_CONDUCT.md" does not exist.',
+      "2 issues found.",
+      "",
+    ].join("\n"),
+    stderr: "",
+  });
+  expect(run(".claude/")).toEqual({
+    status: 1,
+    stdout: `${logo}\n1 issue found.\n`,
+    stderr: "",
+  });
+  expect(run(".github/skip.tmp.md")).toEqual({
+    status: 1,
+    stdout:
+      '.github/skip.tmp.md:1 [broken-link] File ".github/missing.md" does not exist.\n1 issue found.\n',
+    stderr: "",
+  });
+});
+
+it("skips symlinks during discovery and rejects an explicit path through one", ({
+  onTestFinished,
+}) => {
+  const outside = mkdtempSync(join(tmpdir(), "readme-vet-outside-"));
+  onTestFinished(() => rmSync(outside, { recursive: true, force: true }));
+  writeFileSync(join(outside, "guide.md"), "[Broken](missing.md)");
+  mkdirSync(join(root, "docs"));
+  symlinkSync(outside, join(root, "external"), "junction");
+  writeFileSync(
+    join(root, "docs/start.md"),
+    "[Guide](../external/missing.md) ![Logo](../external/logo.png)",
+  );
+
+  expect(run("--all")).toEqual({
+    status: 0,
+    stdout: "0 issues found.\n",
+    stderr: "",
+  });
+  expect(run("external/guide.md")).toEqual({
+    status: 2,
+    stdout: "",
+    stderr: expect.stringContaining("external"),
+  });
+});
+
+it("checks scripts only in the root README and keeps the default scan local to that file", () => {
+  mkdirSync(join(root, "docs"));
+  writeFileSync(join(root, "package.json"), "{}");
+  writeFileSync(join(root, "README.md"), "~~~sh\nnpm run start\n~~~");
+  writeFileSync(
+    join(root, "docs/README.md"),
+    "~~~sh\npnpm run nested\n~~~\n[API](api.md)",
+  );
+
+  const script =
+    'README.md:2 [missing-script] Script "start" is missing from package.json.';
+  const link =
+    'docs/README.md:4 [broken-link] File "docs/api.md" does not exist.';
+  const rootOnly = {
+    status: 1,
+    stdout: `${script}\n1 issue found.\n`,
+    stderr: "",
+  };
+  expect(run()).toEqual(rootOnly);
+  expect(run("README.md")).toEqual(rootOnly);
+  expect(run("--all")).toEqual({
+    status: 1,
+    stdout: `${script}\n${link}\n2 issues found.\n`,
     stderr: "",
   });
 });

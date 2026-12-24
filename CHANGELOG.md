@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Check local links and images in one Markdown file, a directory or the entire project with `--all` ([#3](https://github.com/0zzone/readme-vet/issues/3)). With no arguments, readme-vet still checks only the root `README.md`.
+- Recursive scans include hidden directories, respect `.gitignore` and skip symlinks, `.git/` and `node_modules/`. Diagnostics show the project-relative source path and line number.
+
 ## 0.1.2 — 2026-12-23
 
 ### Changed
