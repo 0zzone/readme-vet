@@ -35,9 +35,12 @@ function checkDocument(root: string, source: string): ProjectDiagnostic[] {
 export function checkProject(
   root: string,
   target?: string,
+  ignorePatterns?: readonly string[],
 ): ProjectDiagnostic[] {
   const project = realpathSync(root);
   const sources =
-    target === undefined ? ["README.md"] : discoverMarkdown(project, target);
+    target === undefined
+      ? ["README.md"]
+      : discoverMarkdown(project, target, ignorePatterns);
   return sources.flatMap((source) => checkDocument(project, source));
 }

@@ -5,7 +5,7 @@ import ignore from "ignore";
 const markdown = /\.md$/i;
 const excluded = new Set([".git", "node_modules"]);
 
-// Keep all rules in one matcher so a nested exception can restore a directory
+// Keep .gitignore rules in one matcher so a nested exception can restore a directory
 // excluded by an ancestor. Patterns without an internal slash match at any depth.
 function scopedPattern(prefix: string, line: string): string {
   const negative = line.startsWith("!");
@@ -33,7 +33,11 @@ function withIgnoreFile(root: string, prefix: string, parent: ignore.Ignore) {
 }
 
 // A file is an explicit selection. Only directory scans apply .gitignore.
-export function discoverMarkdown(root: string, target: string): string[] {
+export function discoverMarkdown(
+  root: string,
+  target: string,
+  ignorePatterns: readonly string[] = [],
+): string[] {
   const local = relative(root, resolve(root, target));
   if (
     !target ||
@@ -54,6 +58,9 @@ export function discoverMarkdown(root: string, target: string): string[] {
     const info = lstatSync(join(root, path), { throwIfNoEntry: false });
     if (!info) throw new Error(`Path ${path} does not exist.`);
     if (info.isFile() && index === parts.length - 1 && markdown.test(path)) {
+      if (ignorePatterns.length) {
+        throw new Error("--ignore requires --all or a directory.");
+      }
       return [path];
     }
     if (!info.isDirectory()) {
@@ -63,9 +70,17 @@ export function discoverMarkdown(root: string, target: string): string[] {
     directories.push(prefix);
   }
 
+  // A nested .gitignore exception must not undo an explicit CLI exclusion.
+  const cliRules = ignorePatterns.length
+    ? ignore({ ignoreCase: false }).add(ignorePatterns)
+    : undefined;
+  function isIgnored(path: string, rules: ignore.Ignore): boolean {
+    return rules.ignores(path) || cliRules?.ignores(path) === true;
+  }
+
   let rules = ignore({ ignoreCase: false });
   for (const directory of directories) {
-    if (directory && rules.ignores(directory)) return [];
+    if (directory && isIgnored(directory, rules)) return [];
     rules = withIgnoreFile(root, directory, rules);
   }
 
@@ -77,13 +92,13 @@ export function discoverMarkdown(root: string, target: string): string[] {
       const path = directory + entry.name;
       if (entry.isDirectory()) {
         const child = `${path}/`;
-        if (!rules.ignores(child)) {
+        if (!isIgnored(child, rules)) {
           visit(child, withIgnoreFile(root, child, rules));
         }
       } else if (
         entry.isFile() &&
         markdown.test(path) &&
-        !rules.ignores(path)
+        !isIgnored(path, rules)
       ) {
         files.push(path);
       }

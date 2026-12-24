@@ -135,6 +135,57 @@ it("checks only static paths in a release template", () => {
   });
 });
 
+it("skips vendored documents without hiding broken links in project docs", () => {
+  mkdirSync(join(root, "docs"));
+  mkdirSync(join(root, "native/vendor/notify"), { recursive: true });
+  writeFileSync(join(root, "docs/guide.md"), "[Setup](setup.md)");
+  writeFileSync(
+    join(root, "native/vendor/notify/README.md"),
+    "[Upgrade](docs/UPGRADING.md)",
+  );
+  const setup =
+    'docs/guide.md:1 [broken-link] File "docs/setup.md" does not exist.';
+  expect(run("--all")).toEqual({
+    status: 1,
+    stdout: [
+      setup,
+      'native/vendor/notify/README.md:1 [broken-link] File "native/vendor/notify/docs/UPGRADING.md" does not exist.',
+      "2 issues found.",
+      "",
+    ].join("\n"),
+    stderr: "",
+  });
+
+  const args = ["--all", "--ignore", "vendor/"];
+  expect(run(...args)).toEqual({
+    status: 1,
+    stdout: `${setup}\n1 issue found.\n`,
+    stderr: "",
+  });
+  writeFileSync(join(root, "docs/setup.md"), "# Setup");
+  expect(run(...args)).toEqual({
+    status: 0,
+    stdout: "0 issues found.\n",
+    stderr: "",
+  });
+});
+
+it("combines directory exclusions and still checks links into excluded directories", () => {
+  for (const dir of ["docs/drafts", "docs/legacy"]) {
+    mkdirSync(join(root, dir), { recursive: true });
+    writeFileSync(join(root, dir, "notes.md"), "[Broken](missing.md)");
+  }
+  writeFileSync(join(root, "docs/guide.md"), "[Old guide](legacy/old.md)");
+  expect(
+    run("docs/", "--ignore", "drafts/", "--ignore", "docs/legacy/"),
+  ).toEqual({
+    status: 1,
+    stdout:
+      'docs/guide.md:1 [broken-link] File "docs/legacy/old.md" does not exist.\n1 issue found.\n',
+    stderr: "",
+  });
+});
+
 it("applies root and nested ignore rules while scanning hidden directories", () => {
   writeFileSync(join(root, ".gitignore"), "*.tmp.md\n/.claude/drafts/\n");
   for (const dir of [".git", ".claude/node_modules", ".claude/drafts"]) {
@@ -236,8 +287,12 @@ it.each([
   },
   { args: ["../"], message: "Expected a path inside the project." },
   { args: ["--all", "docs/"], message: "Expected at most one option or path." },
+  { args: ["--all", "--ignore"], message: "--ignore requires a pattern" },
+  { args: ["--ignore", "vendor/"], message: "--all or a directory" },
+  { args: ["notes.md", "--ignore", "*.md"], message: "--all or a directory" },
 ])("reports invalid input $args on stderr", ({ args, message }) => {
   writeFileSync(join(root, "notes.txt"), "");
+  writeFileSync(join(root, "notes.md"), "");
   expect(run(...args)).toEqual({
     status: 2,
     stdout: "",

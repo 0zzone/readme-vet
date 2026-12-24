@@ -53,6 +53,39 @@ it("lists project-relative Markdown paths in stable order without a root README"
   expect(discoverMarkdown(root, "AGENTS.md")).toEqual(["AGENTS.md"]);
 });
 
+it("matches ignore patterns from the project root even for scoped scans", () => {
+  write("vendor/root.md");
+  write("native/vendor/notify/README.md");
+  write("native/guide.md");
+  write("src/rules/broken-link/fixtures/invalid.md");
+  write("src/rules/missing-image/fixtures/valid.md");
+
+  const fixtures = "src/rules/*/fixtures/";
+  expect(discoverMarkdown(root, ".", ["vendor/", fixtures])).toEqual([
+    "native/guide.md",
+  ]);
+  expect(discoverMarkdown(root, ".", ["/vendor/", fixtures])).toEqual([
+    "native/guide.md",
+    "native/vendor/notify/README.md",
+  ]);
+  expect(discoverMarkdown(root, "native/vendor/notify", ["vendor/"])).toEqual(
+    [],
+  );
+  expect(discoverMarkdown(root, "src/rules", [fixtures])).toEqual([]);
+});
+
+it("keeps CLI exclusions independent of root and nested .gitignore rules", () => {
+  write(".gitignore", "*.tmp.md\n");
+  write("docs/.gitignore", "!keep.tmp.md\nprivate/\n");
+  write("docs/keep.tmp.md");
+  write("docs/skip.tmp.md");
+  write("docs/private/notes.md");
+  write("docs/guide.md");
+  expect(
+    discoverMarkdown(root, "docs", ["keep.tmp.md", "!skip.tmp.md"]),
+  ).toEqual(["docs/guide.md"]);
+});
+
 it("applies ancestor and nested ignore rules only in their own scope", () => {
   write(".gitignore", "/docs/drafts/\n*.tmp.md\n");
   write("docs/.gitignore", "/api/private/\n!keep.tmp.md\n");

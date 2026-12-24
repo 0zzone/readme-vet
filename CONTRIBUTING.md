@@ -30,7 +30,7 @@ pnpm docs:check
 
 Run `pnpm format` to apply formatting fixes. Rebuild before running end-to-end tests because they use the compiled CLI.
 
-To try a recursive scan, run `node dist/cli/cli.js --all` after building. In this repository, expect exit code `1` from the Markdown fixtures under `src/rules/`. Some contain intentionally broken links and others refer to files created only during tests. Use `pnpm docs:check` to check the root README.
+To try a recursive scan, run `node dist/cli/cli.js --all` after building. In this repository, expect exit code `1` from the Markdown fixtures under `src/rules/`. Some contain intentionally broken links and others refer to files created only during tests. Run `node dist/cli/cli.js --all --ignore 'src/rules/*/fixtures/'` to skip those fixtures or `pnpm docs:check` to check the root README.
 
 Keep pull requests focused on one change. Describe the problem, show a small example and list the checks you ran. Use a Conventional Commit title such as `fix: preserve line numbers on Windows`.
 
