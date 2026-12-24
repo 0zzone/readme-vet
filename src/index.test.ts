@@ -18,12 +18,23 @@ it.each(["-h", "--help"])("shows usage for %s", (flag) => {
   expect(help.exitCode).toBe(0);
   expect(help.message).toContain("Usage: readme-vet");
   expect(help.message).toContain("--all");
+  expect(help.message).toContain("--ignore <pattern>");
   expect(help.message).toContain("README.md");
 });
 
 it.each(["-v", "--version"])("prints the package version for %s", (flag) => {
   expect(runCli([flag])).toEqual({ exitCode: 0, message: pkg.version });
 });
+
+it.each(["", "  ", "--ignore", "--all", "-h"])(
+  "rejects %j as a missing ignore pattern",
+  (value) => {
+    expect(runCli(["--all", "--ignore", value])).toMatchObject({
+      exitCode: 2,
+      message: expect.stringContaining("--ignore requires a pattern"),
+    });
+  },
+);
 
 it("rejects unknown and extra arguments", () => {
   expect(runCli(["--unknown"])).toEqual({

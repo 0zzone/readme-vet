@@ -40,6 +40,20 @@ With pnpm, use `pnpm dlx readme-vet`. The first run may download the package. Th
 
 Only the default command requires a root `README.md`. Directory scans and `--all` include hidden directories and match `.md` in any letter case. They respect `.gitignore` files and skip `.git/`, `node_modules/` and symlinks. You can name an ignored Markdown file explicitly.
 
+### Exclude documents from a recursive scan
+
+Use `--ignore <pattern>` with `--all` or a directory to skip documents without editing `.gitignore`. Repeat the option to combine patterns. Quote wildcards so your shell passes them to readme-vet unchanged.
+
+```sh
+npx readme-vet --all --ignore vendor/
+npx readme-vet --all --ignore 'src/rules/*/fixtures/'
+npx readme-vet docs/ --ignore drafts/ --ignore docs/legacy/
+```
+
+Patterns follow the project's root `.gitignore` conventions, even when scanning a subdirectory. For example, `vendor/` matches at any depth and `/vendor/` matches only at the project root.
+
+Exclusions only affect which documents are scanned. If `README.md` links to `vendor/guide.md`, readme-vet still checks that the file exists even when you exclude `vendor/`.
+
 ## 📦 Install in a project
 
 For repeated checks or CI, add readme-vet as a development dependency.
