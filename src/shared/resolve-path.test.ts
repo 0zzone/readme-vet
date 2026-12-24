@@ -61,6 +61,13 @@ it.each([
   expect(resolvePath(root, url)).toBeUndefined();
 });
 
+it.each(["{version}.md", "app-{{version.zip", "{{}}.png"])(
+  "checks literal braces in %s",
+  (path) => {
+    expect(resolvePath(root, path)).toEqual({ kind: "missing", path });
+  },
+);
+
 it.each(["%00bad", "%GG", "%E0%A4%A"])(
   "reports invalid local path %s",
   (url) => {

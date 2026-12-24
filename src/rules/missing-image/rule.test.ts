@@ -40,6 +40,17 @@ it("accepts local files and ignores non-image links and unsupported images", () 
   expect(check(fixture("valid"))).toEqual([]);
 });
 
+it("skips placeholders in image paths but still checks static paths", () => {
+  const markdown = [
+    "![Chart](images/{{version}}.png)",
+    "![Logo]({{assets}}/logo.svg)",
+    "![Icon](icon.svg#{{symbol}})",
+  ].join("\n");
+  expect(check(markdown)).toMatchObject([
+    { line: 3, message: 'Image "icon.svg" does not exist.' },
+  ]);
+});
+
 it("distinguishes missing files, directories and malformed paths", () => {
   expect(check(fixture("invalid"))).toEqual([
     {

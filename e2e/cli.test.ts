@@ -107,6 +107,34 @@ it("selects one file or reports all issues in file and source order", () => {
   });
 });
 
+it("checks only static paths in a release template", () => {
+  const template = ".github/RELEASE_TEMPLATE.md";
+  mkdirSync(join(root, ".github"));
+  writeFileSync(
+    join(root, template),
+    [
+      "[Download]({{assets}}/app-{{version}}.zip)",
+      "[All release assets]({{release}})",
+      "![Chart](images/{{version}}.png)",
+      "[Guide](guide.md)",
+    ].join("\n"),
+  );
+
+  expect(run(template)).toEqual({
+    status: 1,
+    stdout:
+      '.github/RELEASE_TEMPLATE.md:4 [broken-link] File ".github/guide.md" does not exist.\n1 issue found.\n',
+    stderr: "",
+  });
+
+  writeFileSync(join(root, ".github/guide.md"), "# Guide");
+  expect(run(template)).toEqual({
+    status: 0,
+    stdout: "0 issues found.\n",
+    stderr: "",
+  });
+});
+
 it("applies root and nested ignore rules while scanning hidden directories", () => {
   writeFileSync(join(root, ".gitignore"), "*.tmp.md\n/.claude/drafts/\n");
   for (const dir of [".git", ".claude/node_modules", ".claude/drafts"]) {
