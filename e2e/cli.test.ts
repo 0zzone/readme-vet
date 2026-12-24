@@ -52,6 +52,77 @@ it("prints the package version without a project", () => {
   });
 });
 
+it("checks a skill directory without a root README or manifest", () => {
+  mkdirSync(join(root, "docs"));
+  writeFileSync(join(root, "docs/release.md"), "[Unscanned](missing.md)");
+  mkdirSync(join(root, ".agents/skills/release"), { recursive: true });
+  writeFileSync(
+    join(root, ".agents/skills/release/SKILL.md"),
+    [
+      "[Release guide](../../../docs/release.md)",
+      "[Checklist](references/checklist.md)",
+      "![Workflow](assets/workflow.png)",
+    ].join("\n"),
+  );
+  expect(run(".agents/skills/")).toEqual({
+    status: 1,
+    stdout: [
+      '.agents/skills/release/SKILL.md:2 [broken-link] File ".agents/skills/release/references/checklist.md" does not exist.',
+      '.agents/skills/release/SKILL.md:3 [missing-image] Image ".agents/skills/release/assets/workflow.png" does not exist.',
+      "2 issues found.",
+      "",
+    ].join("\n"),
+    stderr: "",
+  });
+});
+
+it("selects one file or reports all issues in file and source order", () => {
+  mkdirSync(join(root, "docs"));
+  writeFileSync(join(root, "docs/setup.Md"), "![Logo](logo.svg) [API](api.md)");
+  writeFileSync(join(root, "AGENTS.md"), "# Tools\n\n[Install](install.md)");
+  const first = 'AGENTS.md:3 [broken-link] File "install.md" does not exist.';
+  expect(run("AGENTS.md")).toEqual({
+    status: 1,
+    stdout: `${first}\n1 issue found.\n`,
+    stderr: "",
+  });
+  expect(run("--all")).toEqual({
+    status: 1,
+    stdout: [
+      first,
+      'docs/setup.Md:1 [missing-image] Image "docs/logo.svg" does not exist.',
+      'docs/setup.Md:1 [broken-link] File "docs/api.md" does not exist.',
+      "3 issues found.",
+      "",
+    ].join("\n"),
+    stderr: "",
+  });
+  writeFileSync(join(root, "docs/logo.svg"), "");
+  writeFileSync(join(root, "docs/api.md"), "");
+  expect(run("docs/")).toEqual({
+    status: 0,
+    stdout: "0 issues found.\n",
+    stderr: "",
+  });
+});
+
+it.each([
+  { args: ["missing.md"], message: "Path missing.md does not exist." },
+  {
+    args: ["notes.txt"],
+    message: "Expected a Markdown file or directory at notes.txt.",
+  },
+  { args: ["../"], message: "Expected a path inside the project." },
+  { args: ["--all", "docs/"], message: "Expected at most one option or path." },
+])("reports invalid input $args on stderr", ({ args, message }) => {
+  writeFileSync(join(root, "notes.txt"), "");
+  expect(run(...args)).toEqual({
+    status: 2,
+    stdout: "",
+    stderr: expect.stringContaining(message),
+  });
+});
+
 it("reports both installation errors and passes after fixing the script and guide", () => {
   writeFileSync(
     join(root, "package.json"),

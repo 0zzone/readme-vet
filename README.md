@@ -1,10 +1,10 @@
 # readme-vet
 
-[**readme-vet**](https://www.npmjs.com/package/readme-vet) is a lightweight CLI that finds broken local links and missing images in your README, regardless of your project's language.
+[**readme-vet**](https://www.npmjs.com/package/readme-vet) is a lightweight CLI that finds broken local links and missing images in Markdown files, regardless of your project's language.
 
-When a `package.json` is present, it also checks whether `npm run` and `pnpm run` commands reference existing scripts.
+When a root `package.json` is present, it also checks whether `npm run` and `pnpm run` commands in the root `README.md` reference existing scripts.
 
-Run `npx readme-vet` from the project root. Checks run offline, require no configuration and never execute commands from the README.
+Run `npx readme-vet` from the project root. Checks run offline, require no configuration and never execute commands from Markdown files.
 
 ## Example
 
@@ -26,13 +26,19 @@ $ npx readme-vet
 
 ## 🚀 Quick start
 
-Run readme-vet from the project root, alongside `README.md`. Use Node.js 22.14.0 or a newer LTS release. A root `package.json` is only required to check script references.
+Use Node.js 22.14.0 or a newer LTS release. Run one of these commands from the project root.
 
 ```sh
-npx readme-vet
+npx readme-vet                  # Check only the root README.md
+npx readme-vet --all            # Check Markdown throughout the project
+npx readme-vet docs/            # Check docs/ and its subdirectories
+npx readme-vet AGENTS.md        # Check a single file
+npx readme-vet .agents/skills/  # Check Markdown under the hidden skills directory
 ```
 
 With pnpm, use `pnpm dlx readme-vet`. The first run may download the package. The check itself runs offline.
+
+Only the default command requires a root `README.md`. Directory scans and `--all` include hidden directories and match `.md` in any letter case. They respect `.gitignore` files and skip `.git/`, `node_modules/` and symlinks. You can name an ignored Markdown file explicitly.
 
 ## 📦 Install in a project
 
@@ -65,7 +71,9 @@ Inline commands, shorthand such as `pnpm dev`, options, variables and compound c
 
 ### Local paths
 
-Paths resolve relative to the README. For example, `[Setup](./docs/setup.md#install)` checks that the file exists. It does not check the heading. The checker removes queries and fragments before decoding the path.
+Paths resolve relative to the Markdown file containing the link or image. A directory argument limits which documents are scanned. For example, when scanning `docs/`, a link to `../LICENSE` in `docs/setup.md` still checks the root `LICENSE` file.
+
+The checker removes queries and fragments before decoding the path. It checks that the destination exists and skips heading validation.
 
 Remote URLs, absolute paths, anchor-only links, reference-style links, HTML and data URIs are ignored. Paths that leave the project, including through symlinks, are also ignored. Image contents are never inspected.
 
@@ -93,10 +101,10 @@ Commit `package.json` and your lockfile so CI uses the same version as your loca
 | Exit code | Meaning                                                                                        |
 | --------- | ---------------------------------------------------------------------------------------------- |
 | `0`       | All applicable checks passed. Without `package.json`, this covers local links and images only. |
-| `1`       | At least one issue was found. Diagnostics go to stdout in README order.                        |
+| `1`       | Issues go to stdout in project-relative path order, then by line and column.                   |
 | `2`       | The check could not run. See stderr for the input or argument error.                           |
 
-A missing or unreadable README still prevents the check. If `package.json` exists but is unreadable, invalid, or not a regular file, the check also exits with `2`.
+A missing or unreadable input causes exit `2`. An unreadable, invalid or non-regular `package.json` causes exit `2` only when the scan includes the root `README.md`.
 
 ## License
 

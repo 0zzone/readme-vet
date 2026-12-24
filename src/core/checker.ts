@@ -5,7 +5,7 @@ import { readProjectFile } from "../shared/read-file.js";
 import { discoverMarkdown } from "./discovery.js";
 import { parseScripts } from "./manifest.js";
 import { parseReadme } from "./parser.js";
-import type { Diagnostic } from "./types.js";
+import type { ProjectDiagnostic } from "./types.js";
 
 function manifestIsAbsent(root: string): boolean {
   try {
@@ -17,7 +17,7 @@ function manifestIsAbsent(root: string): boolean {
   }
 }
 
-function checkDocument(root: string, source: string): Diagnostic[] {
+function checkDocument(root: string, source: string): ProjectDiagnostic[] {
   const document = parseReadme(readProjectFile(root, source));
   const checkScripts = source === "README.md" && !manifestIsAbsent(root);
   const scripts = checkScripts
@@ -28,10 +28,14 @@ function checkDocument(root: string, source: string): Diagnostic[] {
   return rules
     .filter((rule) => checkScripts || rule.id !== "missing-script")
     .flatMap((rule) => rule.run(context))
-    .sort((a, b) => a.line - b.line || a.column - b.column);
+    .sort((a, b) => a.line - b.line || a.column - b.column)
+    .map((issue) => ({ ...issue, source }));
 }
 
-export function checkProject(root: string, target?: string): Diagnostic[] {
+export function checkProject(
+  root: string,
+  target?: string,
+): ProjectDiagnostic[] {
   const project = realpathSync(root);
   const sources =
     target === undefined ? ["README.md"] : discoverMarkdown(project, target);

@@ -27,6 +27,7 @@ it("resolves links and images from a skill while allowing links outside the scan
   );
 
   const issues = checkProject(root, ".agents/skills/");
+  expect(issues.map((issue) => issue.source)).toEqual([skill, skill]);
   expect(
     issues.map(({ line, ruleId, message }) => [line, ruleId, message]),
   ).toEqual([
