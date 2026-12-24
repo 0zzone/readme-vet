@@ -32,6 +32,21 @@ it("accepts files and folders and ignores images and unsupported targets", () =>
   expect(checkFixture("valid")).toEqual([]);
 });
 
+it("skips placeholders in paths but still checks links with dynamic labels or queries", () => {
+  const { targets } = parseReadme(
+    [
+      "[Release]({{release}})",
+      "[Download](app-{{version}}.zip)",
+      "[{{label}}](missing.md)",
+      "[Guide](guide.md?v={{version}})",
+    ].join("\n"),
+  );
+  expect(brokenLink.run({ root, baseDir: ".", targets })).toMatchObject([
+    { line: 3, message: 'File "missing.md" does not exist.' },
+    { line: 4, message: 'File "guide.md" does not exist.' },
+  ]);
+});
+
 it("reports each broken link at its original line and column", () => {
   expect(checkFixture("invalid")).toEqual([
     {

@@ -75,6 +75,8 @@ Paths resolve relative to the Markdown file containing the link or image. A dire
 
 The checker removes queries and fragments before decoding the path. It checks that the destination exists and skips heading validation.
 
+readme-vet skips link and image paths that contain a complete template placeholder, such as `app-{{version}}.zip`. It never evaluates templates. Both `[{{label}}](guide.md)` and `[Guide](guide.md?v={{version}})` still check `guide.md`. Single braces and an unmatched `{{` are treated as part of the filename.
+
 Remote URLs, absolute paths, anchor-only links, reference-style links, HTML and data URIs are ignored. Paths that leave the project, including through symlinks, are also ignored. Image contents are never inspected.
 
 ## Use in CI

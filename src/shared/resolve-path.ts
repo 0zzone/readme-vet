@@ -56,6 +56,7 @@ export function resolvePath(
 ): LocalTarget | undefined {
   const raw = url.split(/[?#]/, 1)[0];
   if (!raw || /^[a-z][a-z0-9+.-]*:/i.test(raw) || win32.isAbsolute(raw)) return;
+  if (/\{\{[^{}]+\}\}/.test(raw)) return;
 
   let decoded: string;
   try {
